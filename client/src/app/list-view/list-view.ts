@@ -2,6 +2,8 @@ import { Component, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import {ActivatedRoute } from '@angular/router';
 import {List} from '../lists/lists';
+import { RouterLink } from '@angular/router';
+
 interface RankingInfo {
   rankerId: string,
   rankerUsername: string,
@@ -17,7 +19,7 @@ interface FullListResponse {
 
 
 @Component({
-  imports: [],
+  imports: [RouterLink],
   selector: 'app-list-view',
   styleUrl: './list-view.scss',
   templateUrl: './list-view.html',

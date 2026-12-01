@@ -11,6 +11,8 @@
         @for (item of list.items; track $index) {
             <li>{{item.text}}</li>
         }
+        <button type="button" class="btn btn-primary" [routerLink]="['/lists', listId, 'rank']">Rank Items</button>
+        <button type="button" class="btn btn-danger">Reset Ranking</button>
     </ul>
     @if (rankingsSignal(); as rankings) {
         <h2>User Rankings</h2>
