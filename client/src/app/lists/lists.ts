@@ -1,7 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
-interface List {
+export interface List {
   _id: string;
   title: string;
   description: string;
@@ -17,7 +18,7 @@ interface ModifyListsResponse {
 }
 
 @Component({
-  imports: [],
+  imports: [RouterLink],
   selector: 'app-lists',
   styleUrl: './lists.scss',
   templateUrl: './lists.html',
@@ -113,6 +114,10 @@ export class Lists implements OnInit {
     this.deleteConfirmListId.set(listId);
     this.deleteConfirmListName.set(listName);
     this.deleteConfirmVisible.set(true);
+  }
+
+  viewList(listId: string): void {
+    
   }
 
   deleteConfirm(listId: string) {

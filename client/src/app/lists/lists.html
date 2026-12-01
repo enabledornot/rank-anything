@@ -33,6 +33,7 @@
             <td>
                 <button type="button" class="btn btn-danger" (click)="deleteList(list._id, list.title)">Delete</button>
                 <button type="button" class="btn btn-primary" (click)="openEditor(list._id)">Edit</button>
+                <button type="button" class="btn btn-secondary" [routerLink]="['/lists', list._id]">View</button>
             </td>
         </tr>
         } @empty {

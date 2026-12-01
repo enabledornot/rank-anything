@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { afterNextRender, Component, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Navbar } from './navbar/navbar';
 import { AuthService } from './auth.service';
@@ -18,9 +18,9 @@ export class App {
   closeWelcome(): void {
     this.showWelcome.set(false);
   }
-
-  ngOnInit(): void {
-    this.auth.loadMe().subscribe({
+  constructor() {
+    afterNextRender(() => {
+      this.auth.loadMe().subscribe({
       next: (response) => {
         this.auth.user.set(response.user);
         this.auth.loading.set(false);
@@ -31,5 +31,9 @@ export class App {
         this.auth.loading.set(false);
       }
     })
+    })
   }
+  // ngOnInit(): void {
+    
+  // }
 }

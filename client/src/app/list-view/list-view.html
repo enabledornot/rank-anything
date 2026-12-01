@@ -1,0 +1,15 @@
+<p>Viewing list {{ listId }}</p>
+
+@if (loading()) {
+    <p>loading</p>
+} @else if (error()) {
+    <p>{{error()}}</p>
+} @else if (list(); as list) {
+    <h1>{{list.title}}</h1>
+    <p>{{list.description}}</p>
+    <ul>
+        @for (item of list.items; track $index) {
+            <li>{{item}}</li>
+        }
+    </ul>
+}
