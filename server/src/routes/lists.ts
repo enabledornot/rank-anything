@@ -1,5 +1,8 @@
 import { Router } from 'express';
 import { ListModel } from '../models/list';
+import { RankingModel } from '../models/ranking';
+import { UserModel } from '../models/user';
+import { getSorted } from './ranking';
 import { Types } from 'mongoose';
 
 const router = Router();
@@ -50,8 +53,39 @@ router.get('/:listId', async (request, response) => {
     if (!list) {
         return response.status(404).json({ error: 'List not found' });
     }
-
-    return response.json({ list });
+    const includeRanking = request.query.include === 'ranking';
+    if(!includeRanking) {
+        return {
+            list: list
+        }
+    }
+    const ranking = await RankingModel.find({listId: listId});
+    let rankings = [];
+    const items = list.items.map((i) => i._id).filter((id) => id !== undefined);
+    for( let rank of ranking) {
+        const user = await UserModel.findOne({_id: rank.userId});
+        if (!user) {
+            continue;
+        }
+        const theRanking = getSorted(items,rank.previousComparisons);
+        if(!theRanking) {
+            continue;
+        }
+        rankings.push({
+            rankerId: rank.userId,
+            rankerUsername: user.username ?? 'Anon',
+            rankedItems: theRanking
+        })
+    }
+    if(ranking.length === 0) {
+        return response.json({
+            list: list
+        })
+    }
+    return response.json({
+        list: list,
+        rankings: rankings
+    });
 });
 
 router.patch('/:listId', async (request, response) => {

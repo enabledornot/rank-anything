@@ -55,6 +55,20 @@ function lossMysteryEstimate(beats: boolean[][]): {win: number[]; loss: number[]
     }
 }
 
+export function getSorted(items: Types.ObjectId[], answers: Comparison[]) {
+    const n = items.length;
+    const beats = buildBeats(items, answers);
+    const {win, loss, mystery, estimate} = lossMysteryEstimate(beats);
+
+    // Check if all items are not unknown
+    if (mystery.every(u => u === 0)) {
+        // when all items are sorted you can sort by number of wins
+        const order = items.map((id, i) => ({id, wins: win[i]})).sort((x,y) => y.wins - x.wins).map(x => x.id);
+        return order;
+    }
+    return;
+}
+
 function nextQuestion(items: Types.ObjectId[], answers: Comparison[]) {
     const n = items.length;
     const beats = buildBeats(items, answers);

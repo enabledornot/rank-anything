@@ -12,4 +12,19 @@
             <li>{{item.text}}</li>
         }
     </ul>
+    @if (rankingsSignal(); as rankings) {
+        <h2>User Rankings</h2>
+        @for (ranking of rankings; track ranking.rankerId) {
+            <div class="container-fluid">
+                <h3>{{ranking.rankerUsername}}</h3>
+                <ol>
+                    @for (item of ranking.rankedItems; track $index) {
+                        <li>
+                            {{item}}
+                        </li>
+                    }
+                </ol>
+            </div>
+        }
+    }
 }

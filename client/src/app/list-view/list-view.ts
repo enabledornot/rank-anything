@@ -2,6 +2,19 @@ import { Component, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import {ActivatedRoute } from '@angular/router';
 import {List} from '../lists/lists';
+interface RankingInfo {
+  rankerId: string,
+  rankerUsername: string,
+  rankedItems: string[]
+}
+
+
+
+interface FullListResponse {
+  list: List,
+  rankings: RankingInfo[]
+}
+
 
 @Component({
   imports: [],
@@ -9,6 +22,9 @@ import {List} from '../lists/lists';
   styleUrl: './list-view.scss',
   templateUrl: './list-view.html',
 })
+
+
+
 export class ListView {
   private route = inject(ActivatedRoute);
 
@@ -18,10 +34,29 @@ export class ListView {
   list = signal<List | null>(null);
   error = signal<string | null>(null);
   loading = signal(true);
+  rankingsSignal = signal<RankingInfo[] | null>(null);
 
   constructor() {
-    this.http.get<{list: List}>(`/api/lists/${this.listId}`).subscribe({
-      next: ({ list }) => { this.list.set(list); this.loading.set(false); },
+    this.http.get<FullListResponse>(`/api/lists/${this.listId}?include=ranking`).subscribe({
+      next: ({ list, rankings }) => {
+        this.list.set(list);
+        this.loading.set(false);
+        let userRankings = [];
+        if(rankings) {
+          for(const ranking of rankings) {
+            const names = ranking.rankedItems.map((rankId) => list.items.find((item) => item._id === rankId)?.text ?? '');
+            userRankings.push({
+              rankerUsername: ranking.rankerUsername,
+              rankerId: ranking.rankerId,
+              rankedItems: names
+            })
+          }
+          this.rankingsSignal.set(userRankings);
+        }
+        else {
+          this.rankingsSignal.set(null);
+        }
+      },
       error: () => {this.error.set('List not found'); this.loading.set(false);}
     })
   }
