@@ -4,7 +4,7 @@ interface List {
     creatorId: Types.ObjectId;
     title: string;
     description: string;
-    items: string[];
+    items: { text: string, _id?: Types.ObjectId}[];
 }
 
 const listSchema = new Schema<List>(
@@ -25,7 +25,11 @@ const listSchema = new Schema<List>(
             default: ""
         },
         items: {
-            type: [String],
+            type: [
+                {
+                    text: {type: String, required: true, trim: true}
+                }
+            ],
             default: [],
         },
     },

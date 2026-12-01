@@ -6,7 +6,7 @@ export interface List {
   _id: string;
   title: string;
   description: string;
-  items: string[];
+  items: {_id?: string; text: string}[];
 }
 
 interface ListsResponse {
@@ -82,11 +82,12 @@ export class Lists implements OnInit {
     let items = [...list.items];
     if (index === items.length) {
       if(value) {
-        items.push(value);
+        items.push({text: value});
       }
     }
+    // changing string resets element id
     else if (value){
-      items[index] = value;
+      items[index] = {text: value};
     }
     else {
       items = items.filter((_, i) => i !== index);
