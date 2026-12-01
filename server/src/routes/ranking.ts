@@ -2,6 +2,7 @@ import { Types } from 'mongoose';
 import { Comparison, Ranking, RankingModel } from '../models/ranking';
 import { ListModel } from '../models/list';
 import { Router } from 'express';
+import { request } from 'node:http';
 
 function buildBeats(items: Types.ObjectId[], answers: Comparison[]): boolean[][] {
     const n = items.length;
@@ -164,6 +165,28 @@ router.post('/:listId', async (request, response) => {
         }
         ranking.previousComparisons.push({larger: new Types.ObjectId(winner), smaller: new Types.ObjectId(loser)});
     });
+})
+
+router.delete('/:listId', async (request, response) => {
+    const userId = request.session.userId;
+    if (!userId) {
+        return response.status(401).json({ error: 'Not Signed In' });
+    }
+    const { listId } = request.params;
+    if (!Types.ObjectId.isValid(listId)) {
+        return response.status(400).json({error: 'Invalid list ID'});
+    }
+    const toRankList = await ListModel.findOne({_id: listId, creatorId: userId});
+    if (!toRankList) {
+        return response.status(404).json({error: "Invalid list ID"});
+    }
+    let result = await RankingModel.deleteOne({listId, userId});
+    if (result.deletedCount === 0) {
+        return response.status(404).json({error: "No ranking present"});
+    }
+    return response.json({
+        success: true
+    })
 })
 
 export default router;

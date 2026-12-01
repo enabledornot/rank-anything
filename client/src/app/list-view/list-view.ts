@@ -17,6 +17,9 @@ interface FullListResponse {
   rankings: RankingInfo[]
 }
 
+interface deleteResponse {
+  success: boolean
+}
 
 @Component({
   imports: [RouterLink],
@@ -39,11 +42,15 @@ export class ListView {
   rankingsSignal = signal<RankingInfo[] | null>(null);
 
   constructor() {
+    this.loadList();
+  }
+
+  loadList(): void {
     this.http.get<FullListResponse>(`/api/lists/${this.listId}?include=ranking`).subscribe({
       next: ({ list, rankings }) => {
         this.list.set(list);
         this.loading.set(false);
-        let userRankings = [];
+        const userRankings: RankingInfo[] = [];
         if(rankings) {
           for(const ranking of rankings) {
             const names = ranking.rankedItems.map((rankId) => list.items.find((item) => item._id === rankId)?.text ?? '');
@@ -60,6 +67,15 @@ export class ListView {
         }
       },
       error: () => {this.error.set('List not found'); this.loading.set(false);}
+    });
+  }
+
+  resetMyRanking() {
+    this.http.delete<deleteResponse>(`/api/rank/${this.listId}`).subscribe({
+      next: ({success}) => {
+        this.loadList();
+      },
+      error: (e) => {this.error.set(e.error?.error ?? 'Delete Failed'); this.loading.set(false);}
     })
   }
 }
