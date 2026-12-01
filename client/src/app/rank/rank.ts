@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
-
+import { RouterLink } from '@angular/router';
 import {ActivatedRoute } from '@angular/router';
 
 interface RankItem {
@@ -8,8 +8,13 @@ interface RankItem {
   text: string;
 }
 
+interface RankResponse {
+  done: boolean;
+  pair?: RankItem[];
+}
+
 @Component({
-  imports: [],
+  imports: [RouterLink],
   selector: 'app-rank',
   styleUrl: './rank.scss',
   templateUrl: './rank.html',
@@ -19,14 +24,25 @@ export class Rank implements OnInit {
   private http = inject(HttpClient);
 
   pair = signal<RankItem[] | null>(null);
+  done = signal<boolean>(false);
 
   listId = this.route.snapshot.paramMap.get('listId');
 
   loadRank(): void {
     this.pair.set(null);
-    this.http.get<RankItem[]>(`/api/rank/${this.listId}`).subscribe({
-      next: ( x ) => {
-        this.pair.set(x);
+    this.http.get<RankResponse>(`/api/rank/${this.listId}`).subscribe({
+      next: ( {done, pair} ) => {
+        if (!done && pair) {
+          this.pair.set(pair); 
+        }
+        else if (done) {
+          this.pair.set(null);
+          this.done.set(true);
+          // redirect here
+        }
+        else {
+          console.log('something went wrong');
+        }
       },
       error: () => {
         console.log('error');
@@ -34,8 +50,26 @@ export class Rank implements OnInit {
     });
   }
 
-  choose(choice: string) {
-    
+  updateRank(choice: string) {
+    this.pair.set(null);
+    this.http.post<RankResponse>(`/api/rank/${this.listId}`, {winner: choice}).subscribe({
+      next: ( {done, pair} ) => {
+        if (!done && pair) {
+          this.pair.set(pair); 
+        }
+        else if (done) {
+          this.pair.set(null);
+          this.done.set(true);
+          // redirect here
+        }
+        else {
+          console.log('something went wrong');
+        }
+      },
+      error: () => {
+        console.log('error');
+      },
+    });
   }
 
   ngOnInit(): void {
