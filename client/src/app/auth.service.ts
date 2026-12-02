@@ -4,7 +4,6 @@ import { Injectable, inject, signal } from '@angular/core';
 interface CurrentUser {
   id: string;
   username: string | null;
-  isAnonymous: boolean;
   newUser: boolean;
 }
 
@@ -22,5 +21,18 @@ export class AuthService {
 
   loadMe() {
     return this.http.get<MeResponse>('/api/auth/me');
+  }
+
+  refresh() {
+    // this.loading.set(true);
+    this.http.get<MeResponse>('/api/auth/me').subscribe({
+      next: (res) => {
+        this.user.set(res.user);
+        // this.loading.set(false);
+      },
+      error: () => {
+        console.log('refresh auth error');
+      }
+    })
   }
 }

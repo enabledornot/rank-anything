@@ -35,7 +35,7 @@ export class Navbar {
   }
 
   saveEditor() {
-    this.http.patch<ModifyUserResponse>(`/api/me`,{
+    this.http.patch<ModifyUserResponse>(`/api/auth/me`,{
       username: this.username()
     }).subscribe({
         next: ({ success }) => {
@@ -45,5 +45,13 @@ export class Navbar {
           console.log('fetch error');
         }
       })
+  }
+  logout() {
+    this.http.post('/api/auth/logout', {}).subscribe({
+      next: () => {
+        this.auth.refresh();
+        this.showEditor.set(false);
+      }
+    })
   }
 }

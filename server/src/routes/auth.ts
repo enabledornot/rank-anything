@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { UserModel } from '../models/user';
+import { randomInt } from 'node:crypto';
 
 const router = Router();
 
@@ -7,33 +8,33 @@ router.get('/', (_request, response) => {
   response.send('Welcome to Auth');
 });
 
+const guestName = () => `guest${randomInt(100000,1000000)}`
+
 router.get('/me', async (request, response) => {
     const userId = request.session.userId;
     if (!userId) {
-        const guest = await UserModel.create({ isAnonymous: true });
+        const guest = await UserModel.create({ username: guestName() });
         request.session.userId = guest.id;
         return response.json({
             authenticated: true,
             user: {
                 id: guest.id,
                 username: guest.username ?? null,
-                isAnonymous: guest.isAnonymous,
                 newUser: true
             }
         });
     }
 
-    const user = await UserModel.findById(userId).select('username isAnonymous');
+    const user = await UserModel.findById(userId).select('username');
 
     if (!user) {
-                const guest = await UserModel.create({ isAnonymous: true });
+                const guest = await UserModel.create({ username: guestName() });
         request.session.userId = guest.id;
         return response.json({
             authenticated: true,
             user: {
                 id: guest.id,
                 username: guest.username ?? null,
-                isAnonymous: guest.isAnonymous,
                 newUser: true
             }
         });
@@ -44,7 +45,6 @@ router.get('/me', async (request, response) => {
         user: {
             id: user.id,
             username: user.username ?? null,
-            isAnonymous: user.isAnonymous,
             newUser: false
         }
     });
@@ -73,7 +73,17 @@ router.patch('/me', async (request, response) => {
         return response.status(404).json({ error: 'User Not Found' });
     }
     
-    return response.json({ newUser });
+    return response.json({ success: true, newUser });
+})
+
+router.post('/logout', (request, response) => {
+    request.session.destroy((err) => {
+        if(err) {
+            return response.status(500).json({error: "error"});
+        }
+        response.clearCookie('rank.sid');
+        response.json({success: true});
+    })
 })
 
 export default router;

@@ -11,7 +11,7 @@
                 Unauthenticated
             } 
             @else if (auth.user(); as user) {
-                Logged in as: {{ user.isAnonymous ? 'Guest' : user.username }}
+                Logged in as: {{ user.username }}
             }
         </span>
     </div>
@@ -26,7 +26,7 @@
                 <button type="button" class="btn-close" aria-label="Close" (click)="closeEditor()"></button>
             </div>
                 <div class="modal-body">
-                    <p>Change User Settings</p>
+                    <p>Manage User</p>
                 </div>
                 <label for="username">Username: </label>
                 <input id="username" [value]="username() ?? ''" (input)="updateUsername($any($event.target).value)">
@@ -37,6 +37,9 @@
                     </button>
                     <button type="button" class="btn btn-primary" (click)="saveEditor()">
                         Save
+                    </button>
+                    <button type="button" class="btn btn-danger" (click)="logout()">
+                        Logout
                     </button>
                 </div>
         </div>
