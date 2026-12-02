@@ -1,6 +1,11 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../auth.service';
+import { HttpClient } from '@angular/common/http';
+
+interface ModifyUserResponse {
+  success: boolean
+}
 
 @Component({
   imports: [RouterLink],
@@ -10,4 +15,35 @@ import { AuthService } from '../auth.service';
 })
 export class Navbar {
   readonly auth = inject(AuthService);
+  private http = inject(HttpClient);
+
+  showEditor = signal<boolean>(false);
+  username = signal<string | null>(null);
+
+
+  openEditor() {
+    this.username.set(this.auth.user()?.username ?? null);
+    this.showEditor.set(true);
+  }
+
+  updateUsername(value: string) {
+    this.username.set(value);
+  }
+
+  closeEditor() {
+    this.showEditor.set(false);
+  }
+
+  saveEditor() {
+    this.http.patch<ModifyUserResponse>(`/api/me`,{
+      username: this.username()
+    }).subscribe({
+        next: ({ success }) => {
+          this.showEditor.set(false);
+        },
+        error: () => {
+          console.log('fetch error');
+        }
+      })
+  }
 }

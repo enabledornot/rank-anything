@@ -6,7 +6,7 @@
         <a class="nav-link" routerLink="/rank">Rank</a>
     </div>
     <div class="navbar-nav ms-auto">
-        <span class="nav-link right">
+        <span class="nav-link right" (click)="openEditor()">
             @if (auth.loading()) {
                 Unauthenticated
             } 
@@ -16,3 +16,30 @@
         </span>
     </div>
 </nav>
+
+@if (showEditor()) {
+<div class="modal fade show d-block" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5">Edit User Information</h2>
+                <button type="button" class="btn-close" aria-label="Close" (click)="closeEditor()"></button>
+            </div>
+                <div class="modal-body">
+                    <p>Change User Settings</p>
+                </div>
+                <label for="username">Username: </label>
+                <input id="username" [value]="username() ?? ''" (input)="updateUsername($any($event.target).value)">
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" (click)="closeEditor()">
+                        Exit
+                    </button>
+                    <button type="button" class="btn btn-primary" (click)="saveEditor()">
+                        Save
+                    </button>
+                </div>
+        </div>
+    </div>
+</div>
+}
