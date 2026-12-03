@@ -55,9 +55,9 @@ router.get('/:listId', async (request, response) => {
     }
     const includeRanking = request.query.include === 'ranking';
     if(!includeRanking) {
-        return {
+        return response.json({
             list: list
-        }
+        })
     }
     const ranking = await RankingModel.find({listId: listId});
     let rankings = [];

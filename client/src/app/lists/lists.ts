@@ -109,6 +109,7 @@ export class Lists implements OnInit {
       })
     }
     this.closeEditor();
+    this.loadLists();
   }
 
   deleteList(listId: string, listName: string): void {

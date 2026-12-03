@@ -40,6 +40,7 @@ export class Navbar {
     }).subscribe({
         next: ({ success }) => {
           this.showEditor.set(false);
+          this.auth.refresh();
         },
         error: () => {
           console.log('fetch error');
