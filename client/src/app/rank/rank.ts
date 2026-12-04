@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {ActivatedRoute } from '@angular/router';
+import { HostListener } from '@angular/core';
 
 interface RankItem {
   id: string;
@@ -70,6 +71,20 @@ export class Rank implements OnInit {
         console.log('error');
       },
     });
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  handleKeyboard(event: KeyboardEvent): void {
+    if (!this.pair()) return;
+
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      this.updateRank(this.pair()![0].id);
+    }
+    else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      this.updateRank(this.pair()![1].id);
+    }
   }
 
   ngOnInit(): void {

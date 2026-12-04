@@ -1,8 +1,16 @@
 <button [routerLink]="['/lists', listId]" class="btn btn-outline-primary">Return</button>
 
-@if (pair(); as p) {
-    <button (click)="updateRank(p[0].id)">{{p[0].text}}</button>
-    <button (click)="updateRank(p[1].id)">{{p[1].text}}</button>
+<section class="col-11">
+    @if (pair(); as p) {
+     <div class="row g-2 choice-container">
+        <div class="col-5">
+            <button class="btn btn-primary w-100 h-100 fs-2" (click)="updateRank(p[0].id)">{{p[0].text}}</button>
+        </div>
+        <div class="col-5">
+            <button class="btn btn-primary w-100 h-100 fs-2" (click)="updateRank(p[1].id)">{{p[1].text}}</button>
+        </div>
+    </div>
 } @else if (done()) {
     <p>Ranking complete</p>
-}
+} 
+</section>
