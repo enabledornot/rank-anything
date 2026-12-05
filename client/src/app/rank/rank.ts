@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {ActivatedRoute } from '@angular/router';
 import { HostListener } from '@angular/core';
 
@@ -22,6 +22,8 @@ interface RankResponse {
 })
 export class Rank implements OnInit {
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
+
   private http = inject(HttpClient);
 
   pair = signal<RankItem[] | null>(null);
@@ -62,7 +64,7 @@ export class Rank implements OnInit {
         else if (done) {
           this.pair.set(null);
           this.done.set(true);
-          // redirect here
+          this.router.navigate(['/lists', this.listId])
           
         }
         else {

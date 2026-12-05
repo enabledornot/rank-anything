@@ -14,7 +14,8 @@ interface RankingInfo {
 
 interface FullListResponse {
   list: List,
-  rankings: RankingInfo[]
+  rankings: RankingInfo[],
+  yourRanking: RankingInfo,
 }
 
 interface deleteResponse {
@@ -40,6 +41,7 @@ export class ListView {
   error = signal<string | null>(null);
   loading = signal(true);
   rankingsSignal = signal<RankingInfo[] | null>(null);
+  yourRankingSignal = signal<RankingInfo | null>(null);
 
   constructor() {
     this.loadList();
@@ -47,7 +49,7 @@ export class ListView {
 
   loadList(): void {
     this.http.get<FullListResponse>(`/api/lists/${this.listId}?include=ranking`).subscribe({
-      next: ({ list, rankings }) => {
+      next: ({ list, rankings, yourRanking }) => {
         this.list.set(list);
         this.loading.set(false);
         const userRankings: RankingInfo[] = [];
@@ -64,6 +66,17 @@ export class ListView {
         }
         else {
           this.rankingsSignal.set(null);
+        }
+        if (yourRanking) {
+          const names = yourRanking.rankedItems.map((rankId) => list.items.find((item) => item._id === rankId)?.text ?? '');
+          this.yourRankingSignal.set({
+            rankerUsername: yourRanking.rankerUsername,
+            rankerId: yourRanking.rankerId,
+            rankedItems: names
+          })
+        }
+        else {
+          this.yourRankingSignal.set(null);
         }
       },
       error: () => {this.error.set('List not found'); this.loading.set(false);}

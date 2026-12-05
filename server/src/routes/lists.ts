@@ -61,6 +61,7 @@ router.get('/:listId', async (request, response) => {
     }
     const ranking = await RankingModel.find({listId: listId});
     let rankings = [];
+    let yourRanking = undefined;
     const items = list.items.map((i) => i._id).filter((id) => id !== undefined);
     for( let rank of ranking) {
         const user = await UserModel.findOne({_id: rank.userId});
@@ -71,11 +72,21 @@ router.get('/:listId', async (request, response) => {
         if(!theRanking) {
             continue;
         }
-        rankings.push({
-            rankerId: rank.userId,
-            rankerUsername: user.username ?? 'Anon',
-            rankedItems: theRanking
-        })
+        if (rank.userId.equals(userId)) {
+            yourRanking = {
+                rankerId: rank.userId,
+                rankerUsername: user.username ?? 'Anon',
+                rankedItems: theRanking
+            }
+        }
+        else {
+            rankings.push({
+                rankerId: rank.userId,
+                rankerUsername: user.username ?? 'Anon',
+                rankedItems: theRanking
+            })
+        }
+
     }
     if(ranking.length === 0) {
         return response.json({
@@ -84,7 +95,8 @@ router.get('/:listId', async (request, response) => {
     }
     return response.json({
         list: list,
-        rankings: rankings
+        rankings: rankings,
+        yourRanking: yourRanking
     });
 });
 
