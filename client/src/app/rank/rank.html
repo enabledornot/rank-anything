@@ -1,16 +1,29 @@
-<button [routerLink]="['/lists', listId]" class="btn btn-outline-primary">Return</button>
-
-<section class="col-11">
-    @if (pair(); as p) {
-     <div class="row g-2 choice-container">
-        <div class="col-5">
-            <button class="btn btn-primary w-100 h-100 fs-2" (click)="updateRank(p[0].id)">{{p[0].text}}</button>
-        </div>
-        <div class="col-5">
-            <button class="btn btn-primary w-100 h-100 fs-2" (click)="updateRank(p[1].id)">{{p[1].text}}</button>
-        </div>
+<div class="background min-vh-100 w-100 overflow-x-hidden container-fluid">
+    @if (done()) {
+    <div class="d-flex justify-content-center my-4">
+        <button [routerLink]="['/lists', listId]" class="btn btn-outline-primary">
+            Return
+        </button>
     </div>
-} @else if (done()) {
-    <p>Ranking complete</p>
-} 
-</section>
+    } @else {
+        <button [routerLink]="['/lists', listId]" class="btn btn-outline-primary">Return</button>
+}
+
+    <section class="col-12">
+        @if (pair(); as p) {
+        <div class="row justify-content-evenly g-2 choice-container">
+            <div class="col-5">
+                <button class="btn btn-primary w-100 h-100 fs-2" (click)="updateRank(p[0].id)">{{p[0].text}}</button>
+            </div>
+            <div class="col-5">
+                <button class="btn btn-primary w-100 h-100 fs-2" (click)="updateRank(p[1].id)">{{p[1].text}}</button>
+            </div>
+        </div>
+    } @else if (done()) {
+        <div class="text-white text-center">
+            <p>Ranking complete</p>
+        </div>
+        
+    } 
+    </section>
+</div>

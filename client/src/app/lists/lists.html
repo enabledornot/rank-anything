@@ -48,7 +48,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h2 class="modal-title fs-5">Create a list</h2>
-                    <button type="button" class="btn-close" aria-label="Close" (click)="closeEditor()"></button>
+                    <button type="button" class="btn-close" aria-label="Close" (click)="cancel()"></button>
                 </div>
                 @if (editedList(); as list) {
                 <div class="modal-body">
@@ -62,7 +62,7 @@
                     @for (item of list.items.concat([{text: ''}]); track item._id ?? $index) {
                         <div class="d-flex align-items-center gap-2 mb-3">
                             <input class="form-control mb-3" [value]="item.text" (input)="updateList($index, $any($event.target).value)">
-                            <button class="btn btn-danger" (click)="updateList($index)">Delete</button>
+                            <button class="btn btn-danger" tabindex="-1" (click)="updateList($index)">Delete</button>
                         </div>
                         
                     }
@@ -71,7 +71,7 @@
 
 
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" (click)="closeEditor()">
+                    <button type="button" class="btn btn-secondary" (click)="cancel()">
                         Cancel
                     </button>
                     <button type="button" class="btn btn-primary" (click)="saveEditor()">

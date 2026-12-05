@@ -40,6 +40,7 @@ export class Rank implements OnInit {
           this.pair.set(null);
           this.done.set(true);
           // redirect here
+          
         }
         else {
           console.log('something went wrong');
@@ -62,6 +63,7 @@ export class Rank implements OnInit {
           this.pair.set(null);
           this.done.set(true);
           // redirect here
+          
         }
         else {
           console.log('something went wrong');

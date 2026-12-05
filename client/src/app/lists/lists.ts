@@ -159,4 +159,17 @@ export class Lists implements OnInit {
   ngOnInit(): void {
     this.loadLists();
   }
+  cancel(): void {
+  const list = this.editedList();
+  if (!list) return;
+
+  this.http.delete(`/api/lists/${list._id}`).subscribe({
+    next: () => {
+      this.closeEditor();
+    },
+    error: () => {
+      console.log('list removal error');
+    }
+  });
+}
 }
