@@ -55,25 +55,44 @@ router.patch('/me', async (request, response) => {
     if (!userId) {
         return response.status(401).json({ error: 'Not Signed In' });
     }
+
     const { username } = request.body;
     const updates: Record<string, unknown> = {};
-    if (username !== undefined) updates.username = username;
-    
+
+    if (username !== undefined) {
+        const name = String(username).trim();
+        if (!name) {
+            return response.status(400).json({ error: 'Username cannot be empty' });
+        }
+        if (/\s/.test(name)) {
+            return response.status(400).json({ error: 'Username cannot contain spaces' });
+        }
+        updates.username = name;
+    }
+
     if (Object.keys(updates).length === 0) {
         return response.status(400).json({ error: 'No fields specified' });
     }
-    
-    const newUser = await UserModel.findOneAndUpdate(
-        { _id: userId},
-        { $set: updates },
-        { new: true, runValidators: true },
-    );
-    
-    if (!newUser) {
-        return response.status(404).json({ error: 'User Not Found' });
+
+    try {
+        const newUser = await UserModel.findOneAndUpdate(
+            { _id: userId },
+            { $set: updates },
+            { new: true, runValidators: true },
+        );
+
+        if (!newUser) {
+            return response.status(404).json({ error: 'User Not Found' });
+        }
+
+        return response.json({ success: true, newUser });
+    } catch (err: any) {
+        // 11000 is MongoDB's duplicate key error from the unique index on username
+        if (err?.code === 11000) {
+            return response.status(409).json({ error: 'Username already taken' });
+        }
+        throw err;
     }
-    
-    return response.json({ success: true, newUser });
 })
 
 router.post('/logout', (request, response) => {
