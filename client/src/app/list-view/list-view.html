@@ -12,10 +12,8 @@
 
             <div class="d-flex gap-2">
                 <button type="button" class="btn btn-primary" [routerLink]="['/lists', listId, 'rank']">Rank Items</button>
-                @if (yourRankingSignal()) {
-                    <button type="button" class="btn btn-danger" (click)="resetMyRanking()">Reset My Ranking</button>
-                } @else {
-                    <button type="button" class="btn btn-danger" disabled>Reset My Ranking</button>
+                @if (hasRankingSignal()) {
+                <button type="button" class="btn btn-danger" (click)="resetMyRanking()">Reset My Ranking</button>
                 }
                 
             </div>

@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import {ActivatedRoute } from '@angular/router';
-import {List} from '../lists/lists';
+import { ActivatedRoute } from '@angular/router';
+import { List } from '../lists/lists';
 import { RouterLink } from '@angular/router';
 
 interface RankingInfo {
@@ -16,6 +16,7 @@ interface FullListResponse {
   list: List,
   rankings: RankingInfo[],
   yourRanking: RankingInfo,
+  hasRanking: boolean
 }
 
 interface deleteResponse {
@@ -34,7 +35,7 @@ interface deleteResponse {
 export class ListView {
   private route = inject(ActivatedRoute);
 
-  private http = inject (HttpClient);
+  private http = inject(HttpClient);
 
   listId = this.route.snapshot.paramMap.get('listId');
   list = signal<List | null>(null);
@@ -42,6 +43,7 @@ export class ListView {
   loading = signal(true);
   rankingsSignal = signal<RankingInfo[] | null>(null);
   yourRankingSignal = signal<RankingInfo | null>(null);
+  hasRankingSignal = signal<boolean>(false);
 
   constructor() {
     this.loadList();
@@ -49,12 +51,13 @@ export class ListView {
 
   loadList(): void {
     this.http.get<FullListResponse>(`/api/lists/${this.listId}?include=ranking`).subscribe({
-      next: ({ list, rankings, yourRanking }) => {
+      next: ({ list, rankings, yourRanking, hasRanking }) => {
         this.list.set(list);
         this.loading.set(false);
+        this.hasRankingSignal.set(hasRanking ?? false);
         const userRankings: RankingInfo[] = [];
-        if(rankings) {
-          for(const ranking of rankings) {
+        if (rankings) {
+          for (const ranking of rankings) {
             const names = ranking.rankedItems.map((rankId) => list.items.find((item) => item._id === rankId)?.text ?? '');
             userRankings.push({
               rankerUsername: ranking.rankerUsername,
@@ -79,16 +82,16 @@ export class ListView {
           this.yourRankingSignal.set(null);
         }
       },
-      error: () => {this.error.set('List not found'); this.loading.set(false);}
+      error: () => { this.error.set('List not found'); this.loading.set(false); }
     });
   }
 
   resetMyRanking() {
     this.http.delete<deleteResponse>(`/api/rank/${this.listId}`).subscribe({
-      next: ({success}) => {
+      next: ({ success }) => {
         this.loadList();
       },
-      error: (e) => {this.error.set(e.error?.error ?? 'Delete Failed'); this.loading.set(false);}
+      error: (e) => { this.error.set(e.error?.error ?? 'Delete Failed'); this.loading.set(false); }
     })
   }
 }

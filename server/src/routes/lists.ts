@@ -60,6 +60,8 @@ router.get('/:listId', async (request, response) => {
         })
     }
     const ranking = await RankingModel.find({listId: listId});
+    const hasRanking = ranking.some((r) => r.userId.equals(userId));
+
     let rankings = [];
     let yourRanking = undefined;
     const items = list.items.map((i) => i._id).filter((id) => id !== undefined);
@@ -90,13 +92,15 @@ router.get('/:listId', async (request, response) => {
     }
     if(ranking.length === 0) {
         return response.json({
-            list: list
+            list: list,
+            hasRanking: hasRanking,
         })
     }
     return response.json({
         list: list,
         rankings: rankings,
-        yourRanking: yourRanking
+        yourRanking: yourRanking,
+        hasRanking: hasRanking,
     });
 });
 
