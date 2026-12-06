@@ -13,10 +13,22 @@
             <div class="d-flex gap-2">
                 <button type="button" class="btn btn-primary" [routerLink]="['/lists', listId, 'rank']">Rank Items</button>
                 @if (hasRankingSignal()) {
-                <button type="button" class="btn btn-danger" (click)="resetMyRanking()">Reset My Ranking</button>
+                    <button type="button" class="btn btn-danger" (click)="resetMyRanking()"
+                        title="Deletes your answers so far and lets you start the ranking over">
+                        Reset My Ranking
+                    </button>
+                } @else {
+                    <span title="You have no ranking to reset">
+                        <button type="button" class="btn btn-danger" disabled>Reset My Ranking</button>
+                    </span>
                 }
                 
             </div>
+            @if (hasRankingSignal() && !yourRankingSignal()) {
+                <p class="text-white-50 small mt-2 mb-0">
+                    You have a ranking in progress. "Rank Items" will pick up where you left off, or reset to start over.
+                </p>
+            }
         </div>
         <div class="card bg-dark text-light border-secondary mb-5">
 
