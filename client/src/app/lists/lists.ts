@@ -57,6 +57,12 @@ export class Lists implements OnInit {
 
   hasDuplicates = computed(() => this.duplicateIndexes().size > 0);
 
+  itemCount = computed(() => this.editedList()?.items.length ?? 0);
+  canBePublic = computed(() => this.itemCount() >= 2);
+  titleMissing = computed(() => !(this.editedList()?.title ?? '').trim());
+  publicNeedsItems = computed(() => !!this.editedList()?.isPublic && !this.canBePublic());
+  canSave = computed(() => !this.hasDuplicates() && !this.titleMissing() && !this.publicNeedsItems());
+
   openEditor(listId?: string): void {
     if (listId) {
       this.http.get<ModifyListsResponse>(`/api/lists/${listId}`).subscribe({
@@ -99,6 +105,7 @@ export class Lists implements OnInit {
   setPublic(value: boolean): void {
     const list = this.editedList();
     if (!list) return;
+    if (value && !this.canBePublic()) return;
     this.editedList.set({ ...list, isPublic: value });
   }
 
@@ -125,6 +132,7 @@ export class Lists implements OnInit {
 
   saveEditor(): void {
     if (this.hasDuplicates()) return;
+    if (!this.canSave()) return;
     const list = this.editedList();
     if (list) {
       this.http.patch<ListsResponse>(`/api/lists/${list._id}`, this.editedList()).subscribe({

@@ -40,9 +40,7 @@ router.get('/public', async (request, response) => {
         return response.status(401).json({ error: 'Not Signed In' });
     }
 
-    const lists = await ListModel.find({ isPublic: true })
-        .sort({ updatedAt: -1 })
-        .populate('creatorId', 'username');
+    const lists = await ListModel.find({ isPublic: true, 'items.1': { $exists: true } })
 
     return response.json({
         lists: lists.map((list) => ({
@@ -140,7 +138,13 @@ router.patch('/:listId', async (request, response) => {
     const { title, description, items, isPublic } = request.body;
 
     const updates: Record<string, unknown> = {};
-    if (title !== undefined) updates.title = title;
+
+    if (title !== undefined) {
+        if (!String(title).trim()) {
+            return response.status(400).json({ error: 'Title cannot be empty' });
+        }
+        updates.title = title;
+    }
     if (description !== undefined) updates.description = description;
     
     if (items !== undefined) {
@@ -158,6 +162,17 @@ router.patch('/:listId', async (request, response) => {
 
     if (Object.keys(updates).length === 0) {
         return response.status(400).json({ error: 'No fields specified' });
+    }
+
+    // a public list needs at least 2 items, so combine the request with what is stored
+    const existing = await ListModel.findOne({ _id: listId, creatorId: userId });
+    if (!existing) {
+        return response.status(404).json({ error: 'List not found' });
+    }
+    const finalIsPublic = isPublic !== undefined ? Boolean(isPublic) : existing.isPublic;
+    const finalItemCount = items !== undefined ? items.length : existing.items.length;
+    if (finalIsPublic && finalItemCount < 2) {
+        return response.status(400).json({ error: 'A public list needs at least 2 items' });
     }
 
     const list = await ListModel.findOneAndUpdate(

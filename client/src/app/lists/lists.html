@@ -62,17 +62,27 @@
                     <label for="list-title" class="form-label">Title</label>
                     <input id="list-title" class="form-control mb-3" [value]="list.title"
                         (input)="updateEditor('title', $any($event.target).value)" />
-
+                    @if (titleMissing()) {
+                    <p class="text-danger small">A title is required.</p>
+                    }
                     <label for="list-description" class="form-label">Description</label>
                     <textarea id="list-description" class="form-control" rows="3" [value]="list.description"
                         (input)="updateEditor('description', $any($event.target).value)"></textarea>
                     <div class="form-check form-switch mt-3">
                         <input class="form-check-input" type="checkbox" role="switch" id="list-public"
-                            [checked]="list.isPublic" (change)="setPublic($any($event.target).checked)">
+                            [checked]="list.isPublic" [disabled]="!canBePublic() && !list.isPublic"
+                            (change)="setPublic($any($event.target).checked)">
                         <label class="form-check-label" for="list-public">
                             {{ list.isPublic ? 'Public: anyone can view and rank' : 'Private: only you can see it' }}
                         </label>
                     </div>
+                    @if (!canBePublic() && !list.isPublic) {
+                    <p class="text-white-50 small mb-0">Add at least 2 items to make this list public.</p>
+                    }
+                    @if (publicNeedsItems()) {
+                    <p class="text-danger small mb-0">Public lists need at least 2 items. Add items or make the list
+                        private.</p>
+                    }
                     <p class="form-label">List Items</p>
                     @if (hasDuplicates()) {
                     <p class="text-danger small">Items must be unique. Remove the duplicates highlighted below.</p>
@@ -95,7 +105,7 @@
                     <button type="button" class="btn btn-secondary" (click)="cancel()">
                         Cancel
                     </button>
-                    <button type="button" class="btn btn-primary" (click)="saveEditor()" [disabled]="hasDuplicates()">
+                    <button type="button" class="btn btn-primary" (click)="saveEditor()" [disabled]="!canSave()">
                         Save
                     </button>
                 </div>
