@@ -3,15 +3,15 @@
 
     <div class="navbar-nav">
         <a class="nav-link" routerLink="/lists">My Lists</a>
-        <a class="nav-link" routerLink="/rank">Rank</a>
+        <a class="nav-link" routerLink="/explore">Explore</a>
     </div>
     <div class="navbar-nav ms-auto">
         <span class="nav-link right" (click)="openEditor()">
             @if (auth.loading()) {
-                Unauthenticated
-            } 
+            Unauthenticated
+            }
             @else if (auth.user(); as user) {
-                Logged in as: {{ user.username }}
+            Logged in as: {{ user.username }}
             }
         </span>
     </div>
@@ -25,28 +25,29 @@
                 <h2 class="modal-title fs-5">Edit User Information</h2>
                 <button type="button" class="btn-close" aria-label="Close" (click)="closeEditor()"></button>
             </div>
-                <div class="modal-body">
-                    <label for="username" class="form-label">Username</label>
-                    <input id="username" class="form-control" [class.is-invalid]="usernameInvalid() || error()"
-                        [value]="username() ?? ''" (input)="updateUsername($any($event.target).value)">
-                    @if (usernameInvalid()) {
-                    <div class="invalid-feedback">Usernames cannot contain spaces.</div>
-                    } @else if (error()) {
-                    <div class="invalid-feedback">{{ error() }}</div>
-                    }
-                </div>
-                
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" (click)="closeEditor()">
-                        Exit
-                    </button>
-                    <button type="button" class="btn btn-primary" (click)="saveEditor()" [disabled]="usernameInvalid() || !username()">
-                        Save
-                    </button>
-                    <button type="button" class="btn btn-danger" (click)="logout()">
-                        Logout
-                    </button>
-                </div>
+            <div class="modal-body">
+                <label for="username" class="form-label">Username</label>
+                <input id="username" class="form-control" [class.is-invalid]="usernameInvalid() || error()"
+                    [value]="username() ?? ''" (input)="updateUsername($any($event.target).value)">
+                @if (usernameInvalid()) {
+                <div class="invalid-feedback">Usernames cannot contain spaces.</div>
+                } @else if (error()) {
+                <div class="invalid-feedback">{{ error() }}</div>
+                }
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" (click)="closeEditor()">
+                    Exit
+                </button>
+                <button type="button" class="btn btn-primary" (click)="saveEditor()"
+                    [disabled]="usernameInvalid() || !username()">
+                    Save
+                </button>
+                <button type="button" class="btn btn-danger" (click)="logout()">
+                    Logout
+                </button>
+            </div>
         </div>
     </div>
 </div>

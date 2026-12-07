@@ -1,0 +1,29 @@
+<div class="background min-vh-100 w-100 overflow-x-hidden container-fluid">
+    <div class="d-flex justify-content-center align-items-center mb-3">
+        <h1 class="mb-0 text-white mt-3">Explore Public Lists</h1>
+    </div>
+
+    @if (loading()) {
+    <p class="text-center text-white">Loading public lists</p>
+    } @else if (error()) {
+    <p class="text-danger text-center">{{ error() }}</p>
+    } @else {
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3">
+        @for (list of lists(); track list._id) {
+        <div class="col">
+            <div class="card list-card h-100 bg-dark text-light border-secondary">
+                <div class="card-body">
+                    <h2 class="card-title h5 text-truncate">{{ list.title }}</h2>
+                    <p class="card-text text-white-50">{{ list.description || '—' }}</p>
+                    <p class="mb-0">{{ list.itemCount }} items</p>
+                    <p class="text-white-50 small mb-0">by {{ list.creatorUsername }}</p>
+                    <a [routerLink]="['/lists', list._id]" class="stretched-link"></a>
+                </div>
+            </div>
+        </div>
+        } @empty {
+        <p class="text-white-50 text-center">No public lists yet. Make one of yours public to see it here.</p>
+        }
+    </div>
+    }
+</div>

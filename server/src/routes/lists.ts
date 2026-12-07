@@ -34,6 +34,28 @@ router.post('/', async (request, response) => {
     return response.status(201).json({ list });
 });
 
+router.get('/public', async (request, response) => {
+    const userId = request.session.userId;
+    if (!userId) {
+        return response.status(401).json({ error: 'Not Signed In' });
+    }
+
+    const lists = await ListModel.find({ isPublic: true })
+        .sort({ updatedAt: -1 })
+        .populate('creatorId', 'username');
+
+    return response.json({
+        lists: lists.map((list) => ({
+            _id: list._id,
+            title: list.title,
+            description: list.description,
+            itemCount: list.items.length,
+            creatorUsername:
+                (list.creatorId as unknown as { username?: string } | null)?.username ?? 'Anon',
+        })),
+    });
+});
+
 router.get('/:listId', async (request, response) => {
     const userId = request.session.userId;
     if (!userId) {
