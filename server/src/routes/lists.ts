@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { ListModel } from '../models/list';
+import { ListModel, canAccess } from '../models/list';
 import { RankingModel } from '../models/ranking';
 import { UserModel } from '../models/user';
 import { getSorted } from './ranking';
@@ -46,13 +46,12 @@ router.get('/:listId', async (request, response) => {
         return response.status(400).json({ error: 'Invalid list ID' });
     }
 
-    const list = await ListModel.findOne(
-        { _id: listId, creatorId: userId },
-    );
+    const list = await ListModel.findById(listId);
 
-    if (!list) {
+    if (!list || !canAccess(list, userId)) {
         return response.status(404).json({ error: 'List not found' });
     }
+
     const includeRanking = request.query.include === 'ranking';
     if(!includeRanking) {
         return response.json({
@@ -116,7 +115,7 @@ router.patch('/:listId', async (request, response) => {
         return response.status(400).json({ error: 'Invalid list ID' });
     }
 
-    const { title, description, items } = request.body;
+    const { title, description, items, isPublic } = request.body;
 
     const updates: Record<string, unknown> = {};
     if (title !== undefined) updates.title = title;
@@ -132,6 +131,8 @@ router.patch('/:listId', async (request, response) => {
         }
         updates.items = items;
     }
+
+    if (isPublic !== undefined) updates.isPublic = Boolean(isPublic);
 
     if (Object.keys(updates).length === 0) {
         return response.status(400).json({ error: 'No fields specified' });

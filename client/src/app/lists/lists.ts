@@ -6,6 +6,7 @@ export interface List {
   _id: string;
   title: string;
   description: string;
+  isPublic: boolean;
   items: {_id?: string; text: string}[];
 }
 
@@ -90,6 +91,12 @@ export class Lists implements OnInit {
     const list = this.editedList();
     if (!list) return;
     this.editedList.set({ ...list, [field]: value });
+  }
+
+  setPublic(value: boolean): void {
+    const list = this.editedList();
+    if (!list) return;
+    this.editedList.set({ ...list, isPublic: value });
   }
 
   updateList(index: number, value?:string): void {

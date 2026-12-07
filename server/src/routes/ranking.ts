@@ -1,6 +1,6 @@
 import { Types } from 'mongoose';
 import { Comparison, Ranking, RankingModel } from '../models/ranking';
-import { ListModel } from '../models/list';
+import { ListModel, canAccess } from '../models/list';
 import { Router } from 'express';
 import { request } from 'node:http';
 
@@ -115,9 +115,9 @@ async function handleNext(request: any, response: any, operation?: Function) {
     if (!Types.ObjectId.isValid(listId)) {
         return response.status(400).json({error: 'Invalid list ID'});
     }
-    const toRankList = await ListModel.findOne({_id: listId, creatorId: userId});
-    if (!toRankList) {
-        return response.status(404).json({error: "Invalid list ID"});
+    const toRankList = await ListModel.findById(listId);
+    if (!toRankList || !canAccess(toRankList, userId)) {
+        return response.status(404).json({ error: "Invalid list ID" });
     }
     let ranking = await RankingModel.findOne({listId, userId});
     if (!ranking) {
@@ -176,9 +176,9 @@ router.delete('/:listId', async (request, response) => {
     if (!Types.ObjectId.isValid(listId)) {
         return response.status(400).json({error: 'Invalid list ID'});
     }
-    const toRankList = await ListModel.findOne({_id: listId, creatorId: userId});
-    if (!toRankList) {
-        return response.status(404).json({error: "Invalid list ID"});
+    const toRankList = await ListModel.findById(listId);
+    if (!toRankList || !canAccess(toRankList, userId)) {
+        return response.status(404).json({ error: "Invalid list ID" });
     }
     let result = await RankingModel.deleteOne({listId, userId});
     if (result.deletedCount === 0) {

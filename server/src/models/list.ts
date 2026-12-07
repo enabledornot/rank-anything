@@ -4,6 +4,7 @@ interface List {
     creatorId: Types.ObjectId;
     title: string;
     description: string;
+    isPublic: boolean;
     items: { text: string, _id?: Types.ObjectId}[];
 }
 
@@ -24,6 +25,10 @@ const listSchema = new Schema<List>(
             trim: true,
             default: ""
         },
+        isPublic: {
+            type: Boolean,
+            default: false,
+        },
         items: {
             type: [
                 {
@@ -37,3 +42,8 @@ const listSchema = new Schema<List>(
 );
 
 export const ListModel = model<List>('List', listSchema);
+
+// true if the user created the list or the list is public
+export function canAccess(list: { isPublic: boolean; creatorId: Types.ObjectId }, userId: string) {
+    return list.isPublic || list.creatorId.equals(userId);
+}
