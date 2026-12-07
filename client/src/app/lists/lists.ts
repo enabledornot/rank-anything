@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 export interface List {
@@ -37,6 +37,23 @@ export class Lists implements OnInit {
   deleteConfirmVisible = signal(false);
   deleteConfirmListId = signal<string | null>(null);
   deleteConfirmListName = signal<string | null>(null);
+
+  // indexes of items whose text matches another item (ignores case and extra spaces)
+  duplicateIndexes = computed(() => {
+    const items = this.editedList()?.items ?? [];
+    const byKey = new Map<string, number[]>();
+    items.forEach((item, i) => {
+      const key = item.text.trim().toLowerCase();
+      if (key) byKey.set(key, [...(byKey.get(key) ?? []), i]);
+    });
+    const dupes = new Set<number>();
+    for (const indexes of byKey.values()) {
+      if (indexes.length > 1) indexes.forEach((i) => dupes.add(i));
+    }
+    return dupes;
+  });
+
+  hasDuplicates = computed(() => this.duplicateIndexes().size > 0);
 
   openEditor(listId?: string): void {
     if (listId) {
@@ -97,6 +114,7 @@ export class Lists implements OnInit {
   }
 
   saveEditor(): void {
+    if (this.hasDuplicates()) return;
     const list = this.editedList();
     if(list) {
       this.http.patch<ListsResponse>(`/api/lists/${list._id}`,this.editedList()).subscribe({

@@ -121,7 +121,17 @@ router.patch('/:listId', async (request, response) => {
     const updates: Record<string, unknown> = {};
     if (title !== undefined) updates.title = title;
     if (description !== undefined) updates.description = description;
-    if (items !== undefined) updates.items = items;
+    
+    if (items !== undefined) {
+        if (!Array.isArray(items)) {
+            return response.status(400).json({ error: 'Items must be a list' });
+        }
+        const keys = items.map((i: any) => String(i?.text ?? '').trim().toLowerCase());
+        if (new Set(keys).size !== keys.length) {
+            return response.status(400).json({ error: 'List items must be unique' });
+        }
+        updates.items = items;
+    }
 
     if (Object.keys(updates).length === 0) {
         return response.status(400).json({ error: 'No fields specified' });
