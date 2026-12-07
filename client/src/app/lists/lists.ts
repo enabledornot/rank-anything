@@ -7,7 +7,7 @@ export interface List {
   title: string;
   description: string;
   isPublic: boolean;
-  items: {_id?: string; text: string}[];
+  items: { _id?: string; text: string }[];
 }
 
 interface ListsResponse {
@@ -34,6 +34,7 @@ export class Lists implements OnInit {
 
   editorVisible = signal(false);
   editedList = signal<List | null>(null);
+  isNewList = signal(false);
 
   deleteConfirmVisible = signal(false);
   deleteConfirmListId = signal<string | null>(null);
@@ -60,6 +61,7 @@ export class Lists implements OnInit {
     if (listId) {
       this.http.get<ModifyListsResponse>(`/api/lists/${listId}`).subscribe({
         next: ({ list }) => {
+          this.isNewList.set(false);
           this.editedList.set(list);
           this.editorVisible.set(true);
         },
@@ -71,6 +73,7 @@ export class Lists implements OnInit {
     else {
       this.http.post<ModifyListsResponse>('/api/lists', {}).subscribe({
         next: ({ list }) => {
+          this.isNewList.set(true);
           this.editedList.set(list);
           this.editorVisible.set(true);
         },
@@ -99,33 +102,33 @@ export class Lists implements OnInit {
     this.editedList.set({ ...list, isPublic: value });
   }
 
-  updateList(index: number, value?:string): void {
+  updateList(index: number, value?: string): void {
     const list = this.editedList();
     if (!list) return;
 
     let items = [...list.items];
     if (index === items.length) {
-      if(value) {
-        items.push({text: value});
+      if (value) {
+        items.push({ text: value });
       }
     }
     // changing string resets element id
-    else if (value){
-      items[index] = {text: value};
+    else if (value) {
+      items[index] = { text: value };
     }
     else {
       items = items.filter((_, i) => i !== index);
     }
     this.editedList.set({ ...list, items });
-    
+
   }
 
   saveEditor(): void {
     if (this.hasDuplicates()) return;
     const list = this.editedList();
-    if(list) {
-      this.http.patch<ListsResponse>(`/api/lists/${list._id}`,this.editedList()).subscribe({
-        next: ( {} ) => {
+    if (list) {
+      this.http.patch<ListsResponse>(`/api/lists/${list._id}`, this.editedList()).subscribe({
+        next: ({ }) => {
 
         },
         error: () => {
@@ -144,12 +147,12 @@ export class Lists implements OnInit {
   }
 
   viewList(listId: string): void {
-    
+
   }
 
   deleteConfirm(listId: string) {
     this.http.delete<ListsResponse>(`/api/lists/${listId}`).subscribe({
-      next: ( {} ) => {
+      next: ({ }) => {
         this.closeDeleteConfirm();
         this.loadLists();
       },
@@ -169,7 +172,7 @@ export class Lists implements OnInit {
   loadLists(): void {
     this.loading.set(true);
     this.http.get<ListsResponse>('/api/lists/user').subscribe({
-      next: ( {lists} ) => {
+      next: ({ lists }) => {
         this.lists.set(lists);
         this.loading.set(false);
       },
@@ -178,23 +181,31 @@ export class Lists implements OnInit {
         this.loading.set(false);
       },
     });
-    
+
   }
 
   ngOnInit(): void {
     this.loadLists();
   }
+  
   cancel(): void {
-  const list = this.editedList();
-  if (!list) return;
+    const list = this.editedList();
+    if (!list) return;
 
-  this.http.delete(`/api/lists/${list._id}`).subscribe({
-    next: () => {
+    // existing lists: just close, never delete
+    if (!this.isNewList()) {
       this.closeEditor();
-    },
-    error: () => {
-      console.log('list removal error');
+      return;
     }
-  });
-}
+
+    // new lists: remove the placeholder that was created when the editor opened
+    this.http.delete(`/api/lists/${list._id}`).subscribe({
+      next: () => {
+        this.closeEditor();
+      },
+      error: () => {
+        console.log('list removal error');
+      }
+    })
+  }
 }
