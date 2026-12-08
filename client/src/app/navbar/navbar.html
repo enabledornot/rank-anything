@@ -6,14 +6,14 @@
         <a class="nav-link" routerLink="/explore">Explore</a>
     </div>
     <div class="navbar-nav ms-auto">
-        <span class="nav-link right" (click)="openEditor()">
+        <button class="nav-link right" (click)="openEditor()">
             @if (auth.loading()) {
             Unauthenticated
             }
             @else if (auth.user(); as user) {
             Logged in as: {{ user.username }}
             }
-        </span>
+        </button>
     </div>
 </nav>
 

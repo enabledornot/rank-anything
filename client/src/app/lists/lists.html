@@ -15,7 +15,9 @@
         <div class="col">
             <div class="card list-card bg-dark text-light border-secondary">
                 <div class="card-body">
-                    <h2 class="card-title h5">{{ list.title }}</h2>
+                    <a [routerLink]="['/lists', list._id]" class="stretched-link text-reset text-decoration-none">
+                        <h2 class="card-title h5">{{ list.title }}</h2>
+                    </a>
 
                     <p class="card-text text-white-50">{{ list.description || '—' }}</p>
 
@@ -26,12 +28,13 @@
                         </span>
                     </p>
 
-                    <a [routerLink]="['/lists', list._id]" class="stretched-link"></a>
-                    <div class="d-flex gap-2 position-relative z-2">
-                        <button type="button" class="btn btn-primary" (click)="openEditor(list._id)">Edit</button>
-                        <button type="button" class="btn btn-danger"
-                            (click)="deleteList(list._id, list.title)">Delete</button>
-                    </div>
+                    <!-- <a [routerLink]="['/lists', list._id]" class="stretched-link"> -->
+                        <div class="d-flex gap-2 position-relative z-2">
+                            <button type="button" class="btn btn-primary" (click)="openEditor(list._id)">Edit</button>
+                            <button type="button" class="btn btn-danger"
+                                (click)="deleteList(list._id, list.title)">Delete</button>
+                        </div>
+                    <!-- </a> -->
                 </div>
             </div>
         </div>
@@ -50,13 +53,14 @@
     }
 
     @if (editorVisible()) {
-    <div class="modal fade show d-block" tabindex="-1" role="dialog">
+    <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="list-editor-title">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h2 class="modal-title fs-5">Create a list</h2>
+                    <h2 id="list-editor-title" class="modal-title fs-5">Create a list</h2>
                     <button type="button" class="btn-close" aria-label="Close" (click)="cancel()"></button>
                 </div>
+                <form novalidate (ngSubmit)="saveEditor()" aria-labelledby="list-editor-title">
                 @if (editedList(); as list) {
                 <div class="modal-body">
                     <label for="list-title" class="form-label">Title</label>
@@ -93,7 +97,7 @@
                     <div class="d-flex align-items-center gap-2 mb-3">
                         <input class="form-control mb-3" [class.is-invalid]="duplicateIndexes().has($index)"
                             [value]="item.text" (input)="updateList($index, $any($event.target).value)">
-                        <button class="btn btn-danger" tabindex="-1" (click)="updateList($index)">Delete</button>
+                        <button type="button" class="btn btn-danger" (click)="updateList($index)">Delete</button>
                     </div>
 
                     }
@@ -105,10 +109,11 @@
                     <button type="button" class="btn btn-secondary" (click)="cancel()">
                         Cancel
                     </button>
-                    <button type="button" class="btn btn-primary" (click)="saveEditor()" [disabled]="!canSave()">
+                    <button type="submit" class="btn btn-primary" [disabled]="!canSave()">
                         Save
                     </button>
                 </div>
+                </form>
             </div>
         </div>
     </div>
@@ -117,11 +122,11 @@
     }
 
     @if (deleteConfirmVisible()) {
-    <div class="modal fade show d-block" tabindex="-1" role="dialog">
+    <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="delete-confirm">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h2 class="modal-title fs-5">Delete Confirmation</h2>
+                    <h2 class="modal-title fs-5" id="delete-confirm">Delete Confirmation</h2>
                     <button type="button" class="btn-close" aria-label="Close" (click)="closeDeleteConfirm()"></button>
                 </div>
                 @if (deleteConfirmListId(); as listId) {

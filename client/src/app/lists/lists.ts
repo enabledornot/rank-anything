@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
 export interface List {
@@ -19,7 +20,7 @@ interface ModifyListsResponse {
 }
 
 @Component({
-  imports: [RouterLink],
+  imports: [RouterLink, FormsModule],
   selector: 'app-lists',
   styleUrl: './lists.scss',
   templateUrl: './lists.html',
