@@ -40,7 +40,7 @@ router.get('/public', async (request, response) => {
         return response.status(401).json({ error: 'Not Signed In' });
     }
 
-    const lists = await ListModel.find({ isPublic: true, 'items.1': { $exists: true } })
+    const lists = await ListModel.find({ isPublic: true, 'items.1': { $exists: true } }).populate('creatorId', 'username');
 
     return response.json({
         lists: lists.map((list) => ({
